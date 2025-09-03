@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pepe RGB Generator</title>
+    <link rel="icon" type="image/png" href="https://i.imgur.com/QAjHYHK.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jscolor/2.5.1/jscolor.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a5d0a 0%, #1e4a1e 50%, #0f3d0f 100%);
+            color: #a0a8a8;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .background-images {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .bg-image {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            object-fit: contain;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .bg-image:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .bg-image:nth-child(2) {
+            top: 20%;
+            right: 10%;
+            animation-delay: 2s;
+        }
+
+        .bg-image:nth-child(3) {
+            bottom: 15%;
+            left: 15%;
+            animation-delay: 4s;
+        }
+
+        .bg-image:nth-child(4) {
+            bottom: 25%;
+            right: 5%;
+            animation-delay: 1s;
+        }
+
+        .bg-image:nth-child(5) {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: 3s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(35, 65, 35, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            z-index: 1;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .title {
+            text-align: center;
+            color: #4caf50;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            font-weight: bold;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #81c784;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .control-group {
+            background: rgba(26, 52, 26, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(76, 175, 80, 0.4);
+            backdrop-filter: blur(5px);
+        }
+
+        .label {
+            display: block;
+            color: #a5d6a7;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input, .select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(17, 33, 17, 0.9);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .input:focus, .select:focus {
+            outline: none;
+            border-color: #4caf50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.3);
+        }
+
+        .number-input {
+            display: flex;
+            align-items: center;
+        }
+
+        .number-input button {
+            background: rgba(64, 121, 64, 0.8);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+            color: #fff;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .number-input button:hover {
+            background: rgba(76, 175, 80, 0.8);
+        }
+
+        .number-input input {
+            border-radius: 0;
+            text-align: center;
+            width: 80px;
+        }
+
+        .number-input button:first-child {
+            border-radius: 8px 0 0 8px;
+        }
+
+        .number-input button:last-child {
+            border-radius: 0 8px 8px 0;
+        }
+
+        .colors-container {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .color-input {
+            margin-bottom: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #4caf50;
+        }
+
+        .output-section {
+            background: rgba(26, 52, 26, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(76, 175, 80, 0.4);
+            backdrop-filter: blur(5px);
+        }
+
+        .message-input {
+            font-size: 18px;
+            margin-bottom: 20px;
+            border: 2px solid #4caf50;
+        }
+
+        .output-label {
+            color: #a5d6a7;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .output-description {
+            color: #81c784;
+            margin-bottom: 15px;
+        }
+
+        .output-textarea {
+            width: 100%;
+            height: 200px;
+            background: rgba(17, 33, 17, 0.9);
+            border: 1px solid rgba(76, 175, 80, 0.5);
+            border-radius: 8px;
+            color: #fff;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .output-textarea:hover {
+            border-color: #4caf50;
+        }
+
+        .preview {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(14, 28, 14, 0.9);
+            border-radius: 10px;
+            border: 1px solid rgba(76, 175, 80, 0.4);
+            font-size: 32px;
+            font-family: 'Courier New', monospace;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            word-break: break-all;
+            line-height: 1.2;
+        }
+
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .copy-notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .preset-select {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-images">
+        <img src="https://i.imgur.com/QAjHYHK.png" alt="Minecraft" class="bg-image">
+        <img src="https://i.imgur.com/QAjHYHK.png" alt="Minecraft" class="bg-image">
+        <img src="https://i.imgur.com/QAjHYHK.png" alt="Minecraft" class="bg-image">
+        <img src="https://i.imgur.com/QAjHYHK.png" alt="Minecraft" class="bg-image">
+        <img src="https://i.imgur.com/QAjHYHK.png" alt="Minecraft" class="bg-image">
+    </div>
+
+    <div class="container">
+        <h1 class="title">🐸PEPE RGB Generator</h1>
+        <p class="subtitle">Erstelle wunderschöne RGB-Verläufe für Minecraft-Text</p>
+        
+        <div class="grid">
+            <div class="controls">
+                <div class="control-group">
+                    <label class="label">Farbformat</label>
+                    <select id="format" class="select" onchange="generateOutput()">
+                        <option value="hex">HEX (#RRGGBB)</option>
+                        <option value="minimessage">MiniMessage</option>
+                        <option value="bukkit">Bukkit/Spigot</option>
+                        <option value="bungee">BungeeCord</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label class="label">Anzahl der Farben</label>
+                    <div class="number-input">
+                        <button type="button" onclick="changeColorCount(-1)">-</button>
+                        <input type="number" id="colorCount" value="2" min="2" max="10" class="input" onchange="updateColors()">
+                        <button type="button" onclick="changeColorCount(1)">+</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="label">Farbvorlagen</label>
+                    <select id="preset" class="select preset-select" onchange="applyPreset()">
+                        <option value="">Benutzerdefiniert</option>
+                        <option value="rainbow">Regenbogen</option>
+                        <option value="sunset">Sonnenuntergang</option>
+                        <option value="ocean">Ozean</option>
+                        <option value="forest">Wald</option>
+                        <option value="fire">Feuer</option>
+                        <option value="purple">Lila Traum</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label class="label">Farben</label>
+                    <div id="colorsContainer" class="colors-container">
+                        <!-- Color inputs will be added here -->
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="label">Textformatierung</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="bold" class="checkbox" onchange="generateOutput()">
+                        <label for="bold">Fett</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="italic" class="checkbox" onchange="generateOutput()">
+                        <label for="italic">Kursiv</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="underline" class="checkbox" onchange="generateOutput()">
+                        <label for="underline">Unterstrichen</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="strikethrough" class="checkbox" onchange="generateOutput()">
+                        <label for="strikethrough">Durchgestrichen</label>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <label class="label" for="prefix">Befehlspräfix (Optional)</label>
+                    <input type="text" id="prefix" class="input" placeholder="z.B. /nick" oninput="generateOutput()">
+                </div>
+            </div>
+
+            <div class="output-section">
+                <label class="label" for="message">Nachricht</label>
+                <input type="text" id="message" class="input message-input" value="Minecraft RGB" oninput="generateOutput()">
+
+                <div class="output-label">Ausgabe</div>
+                <p class="output-description">Klicke auf das Textfeld unten, um den generierten Code zu kopieren</p>
+                <textarea id="output" class="output-textarea" readonly onclick="copyToClipboard()"></textarea>
+
+                <div class="preview" id="preview">
+                    <!-- Preview wird hier angezeigt -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="copyNotification" class="copy-notification">
+        In die Zwischenablage kopiert! ✓
+    </div>
+
+    <script>
+        const presets = {
+            rainbow: ['#ff0000', '#ff8000', '#ffff00', '#80ff00', '#00ff00', '#00ff80', '#00ffff', '#0080ff', '#0000ff', '#8000ff'],
+            sunset: ['#ff6b35', '#f7931e', '#ffd700'],
+            ocean: ['#006994', '#47b5ff', '#06ffa5'],
+            forest: ['#355e3b', '#228b22', '#90ee90'],
+            fire: ['#ff0000', '#ff4500', '#ffa500', '#ffff00'],
+            purple: ['#4b0082', '#8b00ff', '#da70d6']
+        };
+
+        let colors = ['#ff0000', '#0000ff'];
+
+        function initializeColors() {
+            updateColorsDisplay();
+            generateOutput();
+        }
+
+        function changeColorCount(delta) {
+            const input = document.getElementById('colorCount');
+            const newValue = parseInt(input.value) + delta;
+            if (newValue >= 2 && newValue <= 10) {
+                input.value = newValue;
+                updateColors();
+            }
+        }
+
+        function updateColors() {
+            const count = parseInt(document.getElementById('colorCount').value);
+            if (count < colors.length) {
+                colors = colors.slice(0, count);
+            } else {
+                while (colors.length < count) {
+                    colors.push('#ffffff');
+                }
+            }
+            updateColorsDisplay();
+            generateOutput();
+        }
+
+        function updateColorsDisplay() {
+            const container = document.getElementById('colorsContainer');
+            container.innerHTML = '';
+            
+            colors.forEach((color, index) => {
+                const colorDiv = document.createElement('div');
+                colorDiv.className = 'color-input';
+                colorDiv.innerHTML = `
+                    <label class="label">Farbe ${index + 1}</label>
+                    <input type="color" value="${color}" onchange="updateColor(${index}, this.value)" 
+                           style="width: 100%; height: 45px; border-radius: 8px; border: 1px solid rgba(76, 175, 80, 0.5); background: none; cursor: pointer;">
+                `;
+                container.appendChild(colorDiv);
+            });
+        }
+
+        function updateColor(index, value) {
+            colors[index] = value;
+            generateOutput();
+        }
+
+        function applyPreset() {
+            const preset = document.getElementById('preset').value;
+            if (preset && presets[preset]) {
+                colors = [...presets[preset]];
+                document.getElementById('colorCount').value = colors.length;
+                updateColorsDisplay();
+                generateOutput();
+            }
+        }
+
+        function interpolateColors(colors, steps) {
+            if (colors.length === 1) return colors;
+            
+            const result = [];
+            const segmentSteps = Math.floor(steps / (colors.length - 1));
+            
+            for (let i = 0; i < colors.length - 1; i++) {
+                const startColor = hexToRgb(colors[i]);
+                const endColor = hexToRgb(colors[i + 1]);
+                
+                for (let j = 0; j < segmentSteps; j++) {
+                    const ratio = j / segmentSteps;
+                    const r = Math.round(startColor.r + (endColor.r - startColor.r) * ratio);
+                    const g = Math.round(startColor.g + (endColor.g - startColor.g) * ratio);
+                    const b = Math.round(startColor.b + (endColor.b - startColor.b) * ratio);
+                    result.push(rgbToHex(r, g, b));
+                }
+            }
+            
+            // Add the last color
+            result.push(colors[colors.length - 1]);
+            
+            // Ensure we have exactly the right number of steps
+            while (result.length < steps) {
+                result.push(colors[colors.length - 1]);
+            }
+            
+            return result.slice(0, steps);
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function rgbToHex(r, g, b) {
+            return "#" + [r, g, b].map(x => {
+                const hex = x.toString(16);
+                return hex.length === 1 ? "0" + hex : hex;
+            }).join("");
+        }
+
+        function generateOutput() {
+            const message = document.getElementById('message').value;
+            const format = document.getElementById('format').value;
+            const prefix = document.getElementById('prefix').value;
+            
+            const bold = document.getElementById('bold').checked;
+            const italic = document.getElementById('italic').checked;
+            const underline = document.getElementById('underline').checked;
+            const strikethrough = document.getElementById('strikethrough').checked;
+            
+            if (!message) {
+                document.getElementById('output').value = '';
+                document.getElementById('preview').innerHTML = '';
+                return;
+            }
+            
+            const chars = message.split('');
+            const gradientColors = interpolateColors(colors, chars.length);
+            
+            let output = '';
+            let preview = '';
+            
+            if (format === 'hex') {
+                chars.forEach((char, i) => {
+                    let formatting = '';
+                    if (bold) formatting += '§l';
+                    if (italic) formatting += '§o';
+                    if (underline) formatting += '§n';
+                    if (strikethrough) formatting += '§m';
+                    
+                    output += `&#${gradientColors[i].substring(1)}${formatting}${char}`;
+                    preview += `<span style="color: ${gradientColors[i]}; ${bold ? 'font-weight: bold;' : ''} ${italic ? 'font-style: italic;' : ''} ${underline ? 'text-decoration: underline;' : ''} ${strikethrough ? 'text-decoration: line-through;' : ''}">${char}</span>`;
+                });
+            } else if (format === 'minimessage') {
+                let tags = '<gradient';
+                colors.forEach((color, i) => {
+                    tags += `:${color}`;
+                });
+                tags += '>';
+                
+                if (bold) tags += '<bold>';
+                if (italic) tags += '<italic>';
+                if (underline) tags += '<underlined>';
+                if (strikethrough) tags += '<strikethrough>';
+                
+                output = tags + message;
+                
+                if (strikethrough) output += '</strikethrough>';
+                if (underline) output += '</underlined>';
+                if (italic) output += '</italic>';
+                if (bold) output += '</bold>';
+                
+                output += '</gradient>';
+                
+                chars.forEach((char, i) => {
+                    preview += `<span style="color: ${gradientColors[i]}; ${bold ? 'font-weight: bold;' : ''} ${italic ? 'font-style: italic;' : ''} ${underline ? 'text-decoration: underline;' : ''} ${strikethrough ? 'text-decoration: line-through;' : ''}">${char}</span>`;
+                });
+            } else if (format === 'bukkit' || format === 'bungee') {
+                chars.forEach((char, i) => {
+                    const rgb = hexToRgb(gradientColors[i]);
+                    output += `§x§${rgb.r.toString(16).padStart(2, '0').charAt(0)}§${rgb.r.toString(16).padStart(2, '0').charAt(1)}§${rgb.g.toString(16).padStart(2, '0').charAt(0)}§${rgb.g.toString(16).padStart(2, '0').charAt(1)}§${rgb.b.toString(16).padStart(2, '0').charAt(0)}§${rgb.b.toString(16).padStart(2, '0').charAt(1)}`;
+                    
+                    if (bold) output += '§l';
+                    if (italic) output += '§o';
+                    if (underline) output += '§n';
+                    if (strikethrough) output += '§m';
+                    
+                    output += char;
+                    preview += `<span style="color: ${gradientColors[i]}; ${bold ? 'font-weight: bold;' : ''} ${italic ? 'font-style: italic;' : ''} ${underline ? 'text-decoration: underline;' : ''} ${strikethrough ? 'text-decoration: line-through;' : ''}">${char}</span>`;
+                });
+            }
+            
+            const finalOutput = prefix ? `${prefix} ${output}` : output;
+            document.getElementById('output').value = finalOutput;
+            document.getElementById('preview').innerHTML = preview;
+        }
+
+        function copyToClipboard() {
+            const output = document.getElementById('output');
+            output.select();
+            document.execCommand('copy');
+            
+            const notification = document.getElementById('copyNotification');
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 2000);
+        }
+
+        // Initialize the generator
+        initializeColors();
+    </script>
+</body>
+</html>
